@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cursos Gratuitos de IA</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+    :root {
+      --red:       #e8001c;
+      --red-mid:   #a00014;
+      --red-dim:   #5a000c;
+      --red-glow:  rgba(232,0,28,.4);
+      --red-faint: rgba(232,0,28,.07);
+      --bg:        #07090c;
+      --bg2:       #0c0f15;
+      --bg3:       #111622;
+      --border:    rgba(232,0,28,.2);
+      --border2:   rgba(255,255,255,.06);
+      --white:     #ffffff;
+      --off-white: #c8d4e0;
+      --muted:     #6b7d92;
+      --muted2:    #3a4a5a;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+
+    body {
+      font-family:'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width:4px; }
+    ::-webkit-scrollbar-track { background:var(--bg); }
+    ::-webkit-scrollbar-thumb { background:var(--red); border-radius:2px; }
+
+    /* ── neural canvas ── */
+    #cvs {
+      position:fixed; inset:0; z-index:0;
+      pointer-events:none; opacity:.6;
+    }
+
+    /* ── circuit grid ── */
+    body::before {
+      content:'';
+      position:fixed; inset:0; z-index:0; pointer-events:none;
+      background-image:
+        linear-gradient(rgba(232,0,28,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(232,0,28,.025) 1px, transparent 1px);
+      background-size:55px 55px;
+    }
+
+    /* ── scanlines ── */
+    body::after {
+      content:'';
+      position:fixed; inset:0; z-index:999; pointer-events:none;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 2px,
+        rgba(0,0,0,.04) 2px, rgba(0,0,0,.04) 4px
+      );
+    }
+
+    .z1 { position:relative; z-index:1; }
+
+    /* ════════════════════════
+       HERO
+    ════════════════════════ */
+    #hero {
+      position:relative; z-index:1;
+      min-height:100vh;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      text-align:center;
+      padding:3rem 1.5rem 5rem;
+      overflow:hidden;
+    }
+
+    /* radial glow behind phoenix */
+    .hero-glow {
+      position:absolute;
+      width:700px; height:700px;
+      border-radius:50%;
+      background: radial-gradient(circle, rgba(232,0,28,.13) 0%, transparent 65%);
+      top:50%; left:50%;
+      transform:translate(-50%,-52%);
+      pointer-events:none;
+    }
+
+    /* phoenix container */
+    .phoenix-wrap {
+      position:relative;
+      width:180px; height:180px;
+      margin-bottom:2.2rem;
+      animation: floatY 4.5s ease-in-out infinite;
+    }
+    @keyframes floatY {
+      0%,100%{ transform:translateY(0) }
+      50%{ transform:translateY(-14px) }
+    }
+
+    .phoenix-ring {
+      position:absolute; inset:-18px; border-radius:50%;
+      border:1px solid rgba(232,0,28,.22);
+      animation:pulseRing 3.2s ease-in-out infinite;
+    }
+    .phoenix-ring2 {
+      position:absolute; inset:-36px; border-radius:50%;
+      border:1px solid rgba(232,0,28,.09);
+      animation:pulseRing 3.2s ease-in-out infinite .9s;
+    }
+    @keyframes pulseRing {
+      0%,100%{ transform:scale(1); opacity:1 }
+      50%{ transform:scale(1.1); opacity:.35 }
+    }
+
+    /* AI mark — Claude-inspired rotating ellipses */
+    .ai-mark {
+      width:100%; height:100%;
+      filter: drop-shadow(0 0 18px rgba(232,0,28,.85)) drop-shadow(0 0 55px rgba(232,0,28,.4));
+      animation: flickerGlow 3s ease-in-out infinite;
+    }
+    .ai-mark .orbit { animation: spinOrbit 8s linear infinite; transform-origin:100px 100px; }
+    .ai-mark .orbit:nth-child(2) { animation-duration:11s; animation-direction:reverse; }
+    .ai-mark .orbit:nth-child(3) { animation-duration:14s; }
+    @keyframes spinOrbit {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes flickerGlow {
+      0%,100%{ filter:drop-shadow(0 0 18px rgba(232,0,28,.85)) drop-shadow(0 0 55px rgba(232,0,28,.4)); }
+      50%{     filter:drop-shadow(0 0 30px rgba(232,0,28,1))   drop-shadow(0 0 90px rgba(232,0,28,.65)); }
+    }
+
+    .hero-eyebrow {
+      font-family:'Orbitron', sans-serif;
+      font-size:.68rem; letter-spacing:.22em; text-transform:uppercase;
+      color:var(--red); margin-bottom:.9rem;
+      animation:fadeUp .6s ease both;
+    }
+    .hero-title {
+      font-family:'Orbitron', sans-serif;
+      font-size:clamp(1.9rem, 5.5vw, 3.8rem);
+      font-weight:900; line-height:1.1;
+      text-transform:uppercase;
+      animation:fadeUp .7s ease .1s both;
+    }
+    .hero-title .accent {
+      display:block; color:var(--red);
+      text-shadow:0 0 35px var(--red-glow), 0 0 70px var(--red-glow);
+    }
+    .hero-sub {
+      margin-top:1.2rem;
+      font-size:clamp(.9rem,2vw,1.1rem);
+      color:var(--muted); max-width:540px; line-height:1.7;
+      animation:fadeUp .7s ease .2s both;
+    }
+    .hero-bar {
+      margin:2.2rem auto 0;
+      width:70px; height:2px;
+      background:linear-gradient(90deg,transparent,var(--red),transparent);
+      animation:fadeUp .7s ease .3s both;
+    }
+    @keyframes fadeUp {
+      from{ opacity:0; transform:translateY(18px) }
+      to{ opacity:1; transform:translateY(0) }
+    }
+
+    /* ════════════════════════
+       SECTION
+    ════════════════════════ */
+    .section-wrap { max-width:1120px; margin:0 auto; padding:5rem 1.5rem; }
+
+    .section-head { text-align:center; margin-bottom:3.5rem; }
+    .section-eyebrow {
+      font-family:'Orbitron', sans-serif;
+      font-size:.65rem; letter-spacing:.2em; color:var(--red);
+      text-transform:uppercase; margin-bottom:.6rem;
+    }
+    .section-title {
+      font-family:'Orbitron', sans-serif;
+      font-size:clamp(1.4rem,3vw,2.2rem);
+      font-weight:900; text-transform:uppercase; line-height:1.15;
+    }
+    .section-rule { width:50px; height:2px; background:var(--red); margin:.8rem auto 0; }
+
+    /* ════════════════════════
+       GRID
+    ════════════════════════ */
+    .courses-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(490px, 1fr));
+      gap:1.8rem;
+    }
+    @media(max-width:580px){ .courses-grid{ grid-template-columns:1fr; } }
+
+    /* ── CARD ── */
+    .card {
+      background:var(--bg2);
+      border:1px solid var(--border2);
+      border-radius:18px;
+      overflow:hidden;
+      display:flex; flex-direction:column;
+      position:relative;
+      transition:transform .35s ease, border-color .35s, box-shadow .35s;
+    }
+    .card::before {
+      content:'';
+      position:absolute; inset:0; border-radius:18px;
+      background:linear-gradient(135deg, rgba(232,0,28,.055) 0%, transparent 55%);
+      opacity:0; transition:opacity .35s; pointer-events:none;
+    }
+    .card::after {
+      content:'';
+      position:absolute; left:0; top:0; bottom:0; width:3px;
+      background:var(--red); box-shadow:0 0 16px var(--red);
+      border-radius:3px 0 0 3px;
+      transform:scaleY(0); transform-origin:bottom;
+      transition:transform .4s ease;
+    }
+    .card:hover { transform:translateY(-10px); border-color:rgba(232,0,28,.38); box-shadow:0 28px 70px rgba(232,0,28,.12), 0 8px 28px rgba(0,0,0,.6); }
+    .card:hover::before { opacity:1; }
+    .card:hover::after  { transform:scaleY(1); }
+
+    .card-top {
+      padding:1.8rem 1.8rem 1.1rem;
+      display:flex; gap:1.1rem; align-items:flex-start;
+    }
+    .card-num {
+      font-family:'Orbitron', sans-serif;
+      font-size:2.6rem; font-weight:900; line-height:1;
+      color:var(--red-dim); flex-shrink:0; min-width:50px; text-align:right;
+      transition:color .3s, text-shadow .3s;
+    }
+    .card:hover .card-num { color:var(--red); text-shadow:0 0 20px var(--red-glow); }
+
+    .card-meta { flex:1; }
+    .card-provider {
+      font-family:'Rajdhani', sans-serif;
+      font-size:.76rem; font-weight:600; letter-spacing:.12em;
+      text-transform:uppercase; color:var(--muted); margin-bottom:.28rem;
+    }
+    .card-title {
+      font-family:'Rajdhani', sans-serif;
+      font-size:1.22rem; font-weight:700; line-height:1.3; color:var(--white);
+    }
+    .card-duration {
+      margin-top:.55rem;
+      display:inline-flex; align-items:center; gap:.4rem;
+      font-family:'Rajdhani', sans-serif;
+      font-size:.77rem; font-weight:600; letter-spacing:.06em; color:var(--red);
+    }
+
+    .card-body { padding:0 1.8rem 1.6rem; flex:1; display:flex; flex-direction:column; }
+    .card-desc { font-size:.89rem; color:var(--muted); line-height:1.72; margin-bottom:1.1rem; }
+    .card-desc strong { color:var(--off-white); }
+
+    .usecase {
+      background:rgba(232,0,28,.06);
+      border:1px solid rgba(232,0,28,.18);
+      border-radius:11px;
+      padding:1rem 1.15rem;
+      margin-bottom:1.3rem; flex:1;
+      transition:border-color .3s;
+    }
+    .card:hover .usecase { border-color:rgba(232,0,28,.38); }
+    .uc-label {
+      font-family:'Orbitron', sans-serif;
+      font-size:.58rem; letter-spacing:.15em; text-transform:uppercase;
+      color:var(--red); margin-bottom:.45rem;
+    }
+    .uc-title {
+      font-family:'Rajdhani', sans-serif;
+      font-size:.98rem; font-weight:700; color:var(--white); margin-bottom:.35rem;
+    }
+    .uc-text { font-size:.83rem; color:var(--muted); line-height:1.65; }
+
+    .card-link {
+      display:inline-flex; align-items:center; gap:.55rem;
+      background:transparent; border:1px solid var(--red);
+      color:var(--red);
+      font-family:'Rajdhani', sans-serif; font-weight:700;
+      font-size:.86rem; letter-spacing:.08em; text-transform:uppercase;
+      padding:.65rem 1.45rem; border-radius:8px;
+      text-decoration:none; width:fit-content;
+      transition:background .22s, color .22s, box-shadow .22s, transform .18s;
+    }
+    .card-link:hover {
+      background:var(--red); color:var(--white);
+      box-shadow:0 0 28px var(--red-glow); transform:translateY(-2px);
+    }
+    .card-link svg { transition:transform .2s; }
+    .card-link:hover svg { transform:translateX(4px); }
+
+    /* ════════════════════════
+       FOOTER
+    ════════════════════════ */
+    footer {
+      position:relative; z-index:1;
+      border-top:1px solid var(--border);
+      background:var(--bg);
+      text-align:center;
+      padding:2.4rem 1.5rem;
+    }
+    .footer-phoenix {
+      width:44px; height:44px; margin-bottom:.6rem;
+      filter: drop-shadow(0 0 8px rgba(232,0,28,.6));
+      opacity:.75;
+    }
+    .footer-txt {
+      font-family:'Rajdhani', sans-serif;
+      font-size:.78rem; letter-spacing:.12em;
+      color:var(--muted2); text-transform:uppercase;
+    }
+
+    /* ════════════════════════
+       SCROLL REVEAL
+    ════════════════════════ */
+    .rv { opacity:0; transform:translateY(26px); transition:opacity .55s ease, transform .55s ease; }
+    .rv.on { opacity:1; transform:translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- neural net canvas -->
+<canvas id="cvs"></canvas>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="hero-glow"></div>
+
+  <div class="phoenix-wrap">
+    <div class="phoenix-ring"></div>
+    <div class="phoenix-ring2"></div>
+
+    <!-- Claude-inspired AI mark: overlapping ellipses + neural core -->
+    <svg class="ai-mark" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="rg1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ff1a2e"/>
+          <stop offset="100%" stop-color="#8b0011"/>
+        </linearGradient>
+        <linearGradient id="rg2" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#e8001c"/>
+          <stop offset="100%" stop-color="#ff4455"/>
+        </linearGradient>
+      </defs>
+
+      <!-- outer ring -->
+      <circle cx="100" cy="100" r="92" fill="none" stroke="rgba(232,0,28,.18)" stroke-width="1"/>
+      <circle cx="100" cy="100" r="76" fill="none" stroke="rgba(232,0,28,.1)"  stroke-width="1"/>
+
+      <!-- 6 overlapping ellipses — Claude mark -->
+      <g>
+        <ellipse cx="100" cy="100" rx="22" ry="62" fill="none" stroke="url(#rg1)" stroke-width="2.5" transform="rotate(0   100 100)" opacity=".9"/>
+        <ellipse cx="100" cy="100" rx="22" ry="62" fill="none" stroke="url(#rg1)" stroke-width="2.5" transform="rotate(30  100 100)" opacity=".85"/>
+        <ellipse cx="100" cy="100" rx="22" ry="62" fill="none" stroke="url(#rg2)" stroke-width="2.5" transform="rotate(60  100 100)" opacity=".9"/>
+        <ellipse cx="100" cy="100" rx="22" ry="62" fill="none" stroke="url(#rg1)" stroke-width="2.5" transform="rotate(90  100 100)" opacity=".85"/>
+        <ellipse cx="100" cy="100" rx="22" ry="62" fill="none" stroke="url(#rg2)" stroke-width="2.5" transform="rotate(120 100 100)" opacity=".9"/>
+        <ellipse cx="100" cy="100" rx="22" ry="62" fill="none" stroke="url(#rg1)" stroke-width="2.5" transform="rotate(150 100 100)" opacity=".85"/>
+      </g>
+
+      <!-- orbiting dots -->
+      <g class="orbit">
+        <circle cx="100" cy="28" r="3.5" fill="#e8001c"/>
+        <circle cx="100" cy="172" r="3.5" fill="#e8001c"/>
+      </g>
+      <g class="orbit" style="animation-duration:13s;animation-direction:reverse">
+        <circle cx="172" cy="100" r="2.5" fill="#ff4455"/>
+        <circle cx="28"  cy="100" r="2.5" fill="#ff4455"/>
+      </g>
+      <g class="orbit" style="animation-duration:9s">
+        <circle cx="154" cy="46"  r="2" fill="#e8001c" opacity=".7"/>
+        <circle cx="46"  cy="154" r="2" fill="#e8001c" opacity=".7"/>
+      </g>
+
+      <!-- center glow core -->
+      <circle cx="100" cy="100" r="10" fill="url(#rg1)" opacity=".9"/>
+      <circle cx="100" cy="100" r="5"  fill="#fff" opacity=".8"/>
+    </svg>
+  </div>
+
+  <p class="hero-eyebrow">Taller de IA · Recursos de Aprendizaje</p>
+
+  <h1 class="hero-title">
+    Cursos Gratuitos
+    <span class="accent">de Inteligencia Artificial</span>
+  </h1>
+
+  <p class="hero-sub">
+    Cuatro rutas de aprendizaje seleccionadas para que domines
+    prompting, agentes y aplicaciones reales de IA —
+    desde cero, a tu ritmo, sin costo.
+  </p>
+
+  <div class="hero-bar"></div>
+</section>
+
+<!-- ══ COURSES ══ -->
+<section id="cursos" class="z1">
+  <div class="section-wrap">
+
+    <div class="section-head rv">
+      <p class="section-eyebrow">Aprende · Aplica · Construye</p>
+      <h2 class="section-title">Cursos</h2>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="courses-grid">
+
+      <!-- 01 -->
+      <div class="card rv">
+        <div class="card-top">
+          <div class="card-num">01</div>
+          <div class="card-meta">
+            <div class="card-provider">DeepLearning.AI</div>
+            <div class="card-title">ChatGPT Prompt Engineering for Developers</div>
+            <div class="card-duration">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              1.5 horas
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">
+            Aprende las reglas exactas para estructurar prompts profesionales, resumir textos largos,
+            cambiar formatos y automatizar tareas de texto <strong>sin alucinaciones</strong>.
+          </p>
+          <div class="usecase">
+            <div class="uc-label">💡 Aplicación Práctica</div>
+            <div class="uc-title">El "Lector de PDF" Inteligente</div>
+            <div class="uc-text">
+              Crea un prompt maestro para pasarle capítulos enteros de libros o artículos científicos
+              y pedirle que extraiga los conceptos clave, fórmulas principales y un cuestionario
+              de 5 preguntas para estudiar antes de un examen.
+            </div>
+          </div>
+          <a href="https://www.deeplearning.ai/courses/chatgpt-prompt-eng" target="_blank" class="card-link">
+            Ir al curso
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- 02 -->
+      <div class="card rv">
+        <div class="card-top">
+          <div class="card-num">02</div>
+          <div class="card-meta">
+            <div class="card-provider">Microsoft Open Source</div>
+            <div class="card-title">Generative AI for Beginners</div>
+            <div class="card-duration">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              A tu propio ritmo · 21 lecciones
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">
+            Desde los fundamentos absolutos hasta cómo construir aplicaciones avanzadas de
+            <strong>bajo código (low-code)</strong> y estructurar agentes de IA básicos. Curso completo y open source.
+          </p>
+          <div class="usecase">
+            <div class="uc-label">💡 Aplicación Práctica</div>
+            <div class="uc-title">Organizador de Tareas Automatizado</div>
+            <div class="uc-text">
+              Conecta las tareas de tu plataforma universitaria con un calendario o bot de Telegram,
+              traduciendo fechas límite en recordatorios automáticos con un plan de acción
+              sugerido paso a paso.
+            </div>
+          </div>
+          <a href="https://microsoft.github.io/generative-ai-for-beginners/#/" target="_blank" class="card-link">
+            Ir al curso
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- 03 -->
+      <div class="card rv">
+        <div class="card-top">
+          <div class="card-num">03</div>
+          <div class="card-meta">
+            <div class="card-provider">DeepLearning.AI</div>
+            <div class="card-title">Multi AI Agent Systems with crewAI</div>
+            <div class="card-duration">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              2.5 horas
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">
+            Diseña y programa <strong>equipos de agentes de IA</strong> en lugar de usar un solo chat.
+            Cada agente tiene un rol y restricciones, cooperando entre sí en lenguaje natural.
+          </p>
+          <div class="usecase">
+            <div class="uc-label">💡 Aplicación Práctica</div>
+            <div class="uc-title">Tu Agencia de Investigación Personal</div>
+            <div class="uc-text">
+              Crea tres agentes para proyectos grupales: <em>Investigador</em> (busca y sintetiza),
+              <em>Redactor</em> (estructura académica formal) y <em>Auditor de Gobernanza</em>
+              (detecta plagio y alucinaciones antes de entregar).
+            </div>
+          </div>
+          <a href="https://www.deeplearning.ai/courses/multi-ai-agent-systems-with-crewai" target="_blank" class="card-link">
+            Ir al curso
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- 04 -->
+      <div class="card rv">
+        <div class="card-top">
+          <div class="card-num">04</div>
+          <div class="card-meta">
+            <div class="card-provider">Google Cloud · Coursera</div>
+            <div class="card-title">Introducción a la Inteligencia Artificial Generativa</div>
+            <div class="card-duration">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              1 a 4 semanas · pocas horas por módulo
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">
+            Qué son los <strong>grandes modelos de lenguaje (LLM)</strong>, cómo se diferencian de la IA
+            tradicional y cómo se aplican en las plataformas en la nube de Google.
+          </p>
+          <div class="usecase">
+            <div class="uc-label">💡 Aplicación Práctica</div>
+            <div class="uc-title">Analista de Datos Instantáneo</div>
+            <div class="uc-text">
+              Sube archivos Excel pesados — presupuestos, datos de campo o encuestas —
+              y pídele al modelo que genere gráficos limpios, detecte anomalías o cree
+              código de limpieza de bases de datos de forma instantánea.
+            </div>
+          </div>
+          <a href="https://www.coursera.org/learn/introduction-to-generative-ai" target="_blank" class="card-link">
+            Ir al curso
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <svg class="footer-phoenix" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="fg3" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ff1a2e"/>
+        <stop offset="100%" stop-color="#8b0011"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="100" cy="100" rx="22" ry="62" fill="none" stroke="url(#fg3)" stroke-width="2.5" transform="rotate(0   100 100)" opacity=".9"/>
+    <ellipse cx="100" cy="100" rx="22" ry="62" fill="none" stroke="url(#fg3)" stroke-width="2.5" transform="rotate(30  100 100)" opacity=".8"/>
+    <ellipse cx="100" cy="100" rx="22" ry="62" fill="none" stroke="url(#fg3)" stroke-width="2.5" transform="rotate(60  100 100)" opacity=".9"/>
+    <ellipse cx="100" cy="100" rx="22" ry="62" fill="none" stroke="url(#fg3)" stroke-width="2.5" transform="rotate(90  100 100)" opacity=".8"/>
+    <ellipse cx="100" cy="100" rx="22" ry="62" fill="none" stroke="url(#fg3)" stroke-width="2.5" transform="rotate(120 100 100)" opacity=".9"/>
+    <ellipse cx="100" cy="100" rx="22" ry="62" fill="none" stroke="url(#fg3)" stroke-width="2.5" transform="rotate(150 100 100)" opacity=".8"/>
+    <circle cx="100" cy="100" r="8" fill="url(#fg3)" opacity=".9"/>
+    <circle cx="100" cy="100" r="4" fill="#fff" opacity=".7"/>
+  </svg>
+  <p class="footer-txt">Taller de IA · Cursos Gratuitos · Aprende · Construye · Domina</p>
+</footer>
+
+<script>
+/* ── NEURAL NETWORK CANVAS ── */
+(function(){
+  const cv  = document.getElementById('cvs');
+  const ctx = cv.getContext('2d');
+  let W, H, nodes;
+  const R = '232,0,28';
+
+  function resize(){
+    W = cv.width  = window.innerWidth;
+    H = cv.height = window.innerHeight;
+    const n = Math.floor(W * H / 20000);
+    nodes = Array.from({length:n}, ()=>({
+      x: Math.random()*W, y: Math.random()*H,
+      vx:(Math.random()-.5)*.4, vy:(Math.random()-.5)*.4,
+      r: 1.2 + Math.random()*1.6
+    }));
+  }
+
+  function tick(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<nodes.length;i++){
+      for(let j=i+1;j<nodes.length;j++){
+        const dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y;
+        const d=Math.hypot(dx,dy);
+        if(d<150){
+          ctx.beginPath();
+          ctx.strokeStyle=`rgba(${R},${(1-d/150)*.16})`;
+          ctx.lineWidth=.7;
+          ctx.moveTo(nodes[i].x,nodes[i].y);
+          ctx.lineTo(nodes[j].x,nodes[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+    nodes.forEach(n=>{
+      ctx.beginPath();
+      ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${R},.42)`;
+      ctx.fill();
+      n.x+=n.vx; n.y+=n.vy;
+      if(n.x<0||n.x>W) n.vx*=-1;
+      if(n.y<0||n.y>H) n.vy*=-1;
+    });
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', resize);
+  resize(); tick();
+})();
+
+/* ── SCROLL REVEAL ── */
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){
+      setTimeout(()=>e.target.classList.add('on'), i*80);
+      io.unobserve(e.target);
+    }
+  });
+},{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+/* ── MOUSE PARALLAX ON HERO PHOENIX ── */
+document.addEventListener('mousemove', e=>{
+  const mx=(e.clientX/window.innerWidth-.5)*12;
+  const my=(e.clientY/window.innerHeight-.5)*12;
+  const pw=document.querySelector('.phoenix-wrap');
+  if(pw) pw.style.transform=`translateY(var(--floatOffset,0px)) translate(${mx*.4}px,${my*.3}px)`;
+});
+</script>
+</body>
+</html>
